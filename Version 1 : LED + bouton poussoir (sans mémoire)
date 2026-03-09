@@ -1,0 +1,29 @@
+Version 1 : LED + bouton poussoir (sans mémoire)
+Principe : La LED s’allume uniquement quand on appuie sur le bouton.
+
+Pseudo Code
+Programme Arduino (simplifié)
+si bouton appuyé
+int etat = digitalRead(bouton);
+ALORS LED allumée
+if (etat == HIGH) { digitalWrite(led, HIGH); }
+SINON LED éteinte
+else { digitalWrite(led, LOW); }
+
+
+int bouton = 2;
+int led = 13;
+void setup() {
+  pinMode(bouton, INPUT);
+  pinMode(led, OUTPUT);
+}
+void loop() {
+  int etat = digitalRead(bouton);
+  if (etat == HIGH) {
+    digitalWrite(led, HIGH);
+  } else {
+    digitalWrite(led, LOW);
+  }
+}
+
+Commit GitHub : Version 1 : LED commandée par bouton poussoir
