@@ -1,0 +1,132 @@
+#include <FastLED.h>
+
+#define LED_PIN     6
+#define NUM_LEDS    64
+#define BRIGHTNESS  255
+#define LED_TYPE    WS2812B
+#define COLOR_ORDER GRB
+
+CRGB leds[NUM_LEDS];
+
+uint8_t currentEffect = 0;
+unsigned long lastChange = 0;
+
+void setup() {
+  FastLED.addLeds<LED_TYPE, LED_PIN, COLOR_ORDER>(leds, NUM_LEDS);
+  FastLED.setBrightness(BRIGHTNESS);
+}
+
+void loop() {
+
+  if (millis() - lastChange > 6000) {
+    currentEffect++;
+    currentEffect %= 6;
+    lastChange = millis();
+  }
+
+  switch(currentEffect) {
+
+    case 0:
+      rainbowFast();
+      break;
+
+    case 1:
+      strobeColor();
+      break;
+
+    case 2:
+      colorWave();
+      break;
+
+    case 3:
+      randomFlash();
+      break;
+
+    case 4:
+      fireFast();
+      break;
+
+    case 5:
+      colorSpin();
+      break;
+  }
+
+  FastLED.show();
+}
+
+void rainbowFast() {
+  static uint8_t hue = 0;
+
+  for(int i=0;i<NUM_LEDS;i++){
+    leds[i] = CHSV(hue + i*4,255,255);
+  }
+
+  hue += 10;
+  delay(10);
+}
+
+void strobeColor() {
+
+  static uint8_t hue = 0;
+
+  fill_solid(leds, NUM_LEDS, CHSV(hue,255,255));
+  FastLED.show();
+  delay(40);
+
+  fill_solid(leds, NUM_LEDS, CRGB::Black);
+  FastLED.show();
+  delay(40);
+
+  hue += 20;
+}
+
+void colorWave() {
+
+  static uint8_t wave = 0;
+
+  for(int i=0;i<NUM_LEDS;i++){
+    leds[i] = CHSV(sin8(i*8 + wave),255,255);
+  }
+
+  wave += 15;
+  delay(15);
+}
+
+void randomFlash() {
+
+  fadeToBlackBy(leds, NUM_LEDS, 80);
+
+  int pos = random(NUM_LEDS);
+
+  leds[pos] = CHSV(random(255),255,255);
+
+  delay(15);
+}
+
+void fireFast() {
+
+  for(int i=0;i<NUM_LEDS;i++){
+
+    int flicker = random(180,255);
+
+    leds[i] = CRGB(flicker, random(50), 0);
+
+  }
+
+  delay(30);
+}
+
+void colorSpin() {
+
+  static uint8_t startHue = 0;
+
+  for(int i=0;i<NUM_LEDS;i++){
+
+    leds[i] = CHSV(startHue + (i*10),255,255);
+
+  }
+
+  startHue += 20;
+
+  delay(20);
+}
